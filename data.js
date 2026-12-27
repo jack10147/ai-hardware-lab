@@ -145,3 +145,15 @@ Object.assign(PHOTO,{
 '2tb':'https://static.shop.kz/upload/resize_cache/iblock/550/a48sbkfdsltnjfwxm4zkm3yve0bzssmh/450_450_1/181598o1.webp'
 });
 const RIG_PHOTO={digital:'https://i.ytimg.com/vi/Tq_cmN4j2yY/hqdefault.jpg',digital4:'https://i.ytimg.com/vi/Tq_cmN4j2yY/hqdefault.jpg',russian:'https://i.ytimg.com/vi/Gq8Ig1Lf5MM/hqdefault.jpg'};
+const MEDIA_TESTS=[
+{rig:'Intel Arc Pro B70',job:'Z-Image Turbo · 1024×1024 · 4 шага',value:'3,96 с',notes:'Медиана после прогрева, 10 генераций, peak VRAM 19,3 ГБ.',src:'https://www.pugetsystems.com/labs/articles/intel-arc-pro-b70-multi-gpu-ai-inference-performance/'},
+{rig:'Intel Arc Pro B70',job:'MiniMax H3 · 5 сек · 0,4 Мп · 8 шагов',value:'302–351 с',notes:'Windows / ComfyUI, фактически измерено автором обзора. 5070 Ti была быстрее в этом тесте.',src:'https://gigazine.net/gsc_news/en/20260919-arc-pro-b70-llm-review/'},
+{rig:'2× Arc Pro B70',job:'MiniMax H3 · 1344×768 · 5,17 сек · 8 шагов',value:'329,61 с',notes:'SGLang TP2; независимый воспроизводимый эксперимент, не сопоставим напрямую с другим разрешением.',src:'https://github.com/PMZFX/minimax-h3-intel-xpu'},
+{rig:'Arc Pro B70 MAXSUN',job:'MiniMax H3 · 864×480 · 5 сек',value:'153 с',notes:'Замер производителя в собственном workflow; не обещание на других системах.',src:'https://www.maxsun.com.cn/2026/0824/6969.html'}
+];
+const PUGET='https://www.pugetsystems.com/labs/articles/intel-arc-pro-b70-multi-gpu-ai-inference-performance/';
+MEASURED.push(
+{model:'intelbench',rig:'1× Intel Arc Pro B70',test:'DeepSeek R1 Distill Llama 8B · FP16',value:'35.4',unit:'ток/с',numeric:35.4,src:PUGET,details:'500 input / 500 output, single request.'},
+{model:'intelbench',rig:'4× Intel Arc Pro B70',test:'DeepSeek R1 Distill Llama 8B · FP16 TP4',value:'71.2',unit:'ток/с',numeric:71.2,src:PUGET,details:'Один запрос, при восьми суммарно 473 ток/с.'},
+{model:'intelbench',rig:'4× Intel Arc Pro B70',test:'Qwen3.6-35B-A3B FP16 TP4',value:'16.3',unit:'ток/с',numeric:16.3,src:PUGET,details:'Один пользователь; до 122 ток/с для 8 запросов.'}
+);
