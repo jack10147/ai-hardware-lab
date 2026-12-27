@@ -42,7 +42,7 @@ function setupScene(cfg,a){
  }
  function inside(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){if(((p[i][1]>y)!==(p[j][1]>y))&&(x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0]))c=!c}return c;}
  el.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,xx:e.clientX,yy:e.clientY};el.setPointerCapture(e.pointerId)};
- el.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag.x)*.012;pitch=clamp(pitch+(e.clientY-drag.y)*.01,.18,1.3);drag.x=e.clientX;drag.y=e.clientY;draw()};
+ el.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag.x)*.012;pitch=clamp(pitch+(e.clientY-drag.y)*.01,.18,1.3);drag.x=e.clientX;drag.y=e.clientY;draw()};
  el.onpointerup=e=>{if(drag&&Math.abs(e.clientX-drag.xx)+Math.abs(e.clientY-drag.yy)<7){let r=el.getBoundingClientRect(),f=[...hit].reverse().find(f=>inside(e.clientX-r.left,e.clientY-r.top,f.pts));if(f){selected=f.n.id;draw();showPart(selected)}}drag=null};
  el.onpointercancel=()=>drag=null;
  el.onwheel=e=>{e.preventDefault();zoom=clamp(zoom-e.deltaY*.001,.55,1.8);draw()};
@@ -50,7 +50,7 @@ function setupScene(cfg,a){
  bind('explode',()=>{exploded=!exploded;document.getElementById('explode').classList.toggle('selected',exploded)});
  bind('caseToggle',()=>{showCase=!showCase;document.getElementById('caseToggle').classList.toggle('selected',!showCase)});
  bind('reset3d',()=>{yaw=.72;pitch=.64;zoom=1;exploded=false;showCase=true});
- bind('rotleft',()=>yaw-=.3);bind('rotright',()=>yaw+=.3);
+ bind('rotleft',()=>yaw+=.3);bind('rotright',()=>yaw-=.3);
  bind('zoomin',()=>zoom=clamp(zoom+.14,.55,1.8));bind('zoomout',()=>zoom=clamp(zoom-.14,.55,1.8));
  make();draw();let ro=new ResizeObserver(()=>{if(el.isConnected)draw();else ro.disconnect()});ro.observe(el);
 }
