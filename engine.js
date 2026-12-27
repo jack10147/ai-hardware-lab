@@ -3,13 +3,14 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const nfmt=(v)=>Number.isFinite(v)?Math.round(v).toLocaleString('ru-RU'):'—';
 const gbf=(n)=>nfmt(n)+' ГБ';
 const money=n=>nfmt(n)+' ₸';
+const usdPrice=n=>'$'+Math.round(n/456.73).toLocaleString('en-US');
 const contextHeadroom=k=>Math.max(3,Math.min(40,2+k/8));
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const safe=(s)=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const kinds={cpu:'Процессор',board:'Материнская плата',gpu:'Видеокарта',ram:'Память',psu:'Блок питания',ssd:'SSD',case:'Корпус',cooler:'Кулер',mac:'Готовые компактные системы'};
 const prices=(cfg,p)=>Number.isFinite(+cfg.prices?.[p.id])&&cfg.prices?.[p.id]!==undefined?Math.max(0,+cfg.prices[p.id]):p.price;
 function analyze(cfg){
- if(cfg.type==='mac'){let m=byId(cfg.mac);return {mac:m,ram:m.ram,vr:0,unified:m.ram,bw:m.bw,gCount:0,devices:0,perGPU:m.ram,price:prices(cfg,m),peak:m.w,wall:m.wall??m.w,rec:0,idle:m.idle??24,load:m.load??Math.round(m.w*.65),channels:0,rows:[{p:m,n:1,w:m.w}],issues:[{t:'ok',s:'Интегрированная система: проверка модулей не требуется.'},{t:'warn',s:m.cuda?'128 ГБ shared, CUDA доступна; Linux ARM64, проверить совместимость ПО. Адаптер 240 Вт включён. GPU и память не расширяются.':'Unified memory фиксирована; CUDA и внутренние GPU-апгрейды недоступны.'}],errors:0};}
+ if(cfg.type==='mac'){let m=byId(cfg.mac);return {mac:m,ram:m.ram,vr:0,unified:m.ram,bw:m.bw,gCount:0,devices:0,perGPU:m.gfxMem??m.ram,price:prices(cfg,m),peak:m.w,wall:m.wall??m.w,rec:0,idle:m.idle??24,load:m.load??Math.round(m.w*.65),channels:0,rows:[{p:m,n:1,w:m.w}],issues:[{t:'ok',s:'Интегрированная система: проверка модулей не требуется.'},{t:'warn',s:m.amd?'Общая память '+m.ram+' ГБ; выделение GPU до '+m.gfxMem+' ГБ. ROCm/Vulkan, CUDA нет, RAM распаяна.':m.cuda?'128 ГБ shared, CUDA доступна; Linux ARM64, проверить совместимость ПО. Адаптер 240 Вт включён. GPU и память не расширяются.':'Unified memory фиксирована; CUDA и внутренние GPU-апгрейды недоступны.'}],errors:0};}
  const c=byId(cfg.cpu),b=byId(cfg.board),r=byId(cfg.ram),ps=byId(cfg.psu),ss=byId(cfg.ssd),cs=byId(cfg.case),co=byId(cfg.cooler);
  let cpus=+cfg.cpus||1,sticks=Math.max(0,+cfg.sticks||0),g=cfg.gpus.filter(x=>x.n>0&&byId(x.id)?.kind==='gpu').map(x=>({...x,p:byId(x.id),n:+x.n})),gCount=g.reduce((s,x)=>s+x.n,0),devices=g.reduce((s,x)=>s+x.n*x.p.dies,0),vr=g.reduce((s,x)=>s+x.p.vram*x.p.dies*x.n,0),perGPU=Math.max(0,...g.map(x=>x.p.vram)),vendor=new Set(g.map(x=>x.p.vendor));
  let channels=Math.min(sticks,c.chan*cpus),mt=Math.min(r.mt,c.mem.startsWith('DDR4')?3200:c.socket==='SP5'?4800:5600);if(sticks>c.chan*cpus&&c.mem.startsWith('DDR4')&&b.dimms>=16)mt=Math.min(mt,2933);if(c.socket==='AM5'&&sticks>2)mt=Math.min(mt,3600);
@@ -53,16 +54,16 @@ function analyze(cfg){
 function fit(a,m,k=16){
  if(a.errors)return {mode:'invalid',label:'Ошибка сборки',need:0,lo:0,hi:0};
  if(m.minRuntime && (a.mac ? a.unified : (a.g||[]).filter(x=>x.p.vendor==='NVIDIA').reduce((sum,x)=>sum+x.p.vram*x.n*x.p.dies,0))<m.minRuntime)return {mode:'none',label:'Требуется ≥'+m.minRuntime+' ГБ (официальный runtime)',need:m.minRuntime,lo:0,hi:0,estimate:'—',uncertain:true};
- const overhead=contextHeadroom(k),need=m.gb+overhead,available=a.mac?a.unified*.86:a.ram*.85;
+ const overhead=contextHeadroom(k),need=m.gb+overhead,available=a.mac?(a.mac.amd?Math.min(a.unified*.86,a.perGPU):a.unified*.86):a.ram*.85;
  let mode='none',label='Не помещается',lo=0,hi=0;const factor=m.active/m.total;
  const activeGB=Math.max(1,m.gb*factor);
  const gpuPool=a.mac?0:Math.max(0,...['NVIDIA','Intel','AMD'].map(v=>a.g.filter(x=>x.p.vendor===v).reduce((t,x)=>t+x.p.vram*x.p.dies*x.n,0)));
- if(a.mac&&available>=need){mode='unified';label=a.mac.cuda?'Unified / CUDA':'Unified / Metal';lo=a.bw*.28/activeGB;hi=a.bw*.52/activeGB;}
+ if(a.mac&&available>=need){mode='unified';label=a.mac.amd?'Unified / ROCm/Vulkan':a.mac.cuda?'Unified / CUDA':'Unified / Metal';lo=a.bw*.28/activeGB;hi=a.bw*.52/activeGB;}
  else if(!a.mac&&a.perGPU*.9>=need){mode='gpu';label='Один GPU';let top=a.g.filter(x=>x.p.vram*.9>=need).sort((x,y)=>y.p.bw-x.p.bw)[0];lo=top.p.bw*.22/activeGB;hi=top.p.bw*.48/activeGB;}
  else if(!a.mac&&gpuPool*.85>=need){mode='multi';label='Разделение GPU';const vendorGroups=['NVIDIA','Intel','AMD'].map(v=>({g:a.g.filter(x=>x.p.vendor===v),gb:a.g.filter(x=>x.p.vendor===v).reduce((t,x)=>t+x.p.vram*x.p.dies*x.n,0)}));let eligible=vendorGroups.filter(v=>v.gb*.85>=need).sort((x,y)=>y.gb-x.gb)[0].g;let bwGPU=Math.max(...eligible.map(x=>x.p.bw));lo=bwGPU*.15/activeGB;hi=bwGPU*.37/activeGB;}
  else if(!a.mac&&available+gpuPool*.8>=need&&a.ram>=16){mode='offload';label=gpuPool?'RAM + GPU (offload*)':'CPU / RAM';lo=a.bw*.23/activeGB;hi=a.bw*.47/activeGB;if(gpuPool){let fraction=clamp((gpuPool*.8-overhead/2)/m.gb,0,.93),vBW=Math.max(1,...a.g.map(x=>x.p.bw));let mixedBW=1/((1-fraction)/Math.max(1,a.bw)+fraction/vBW);lo=Math.max(lo*.9,mixedBW*.14/activeGB);hi=Math.max(hi,mixedBW*.39/activeGB);}}
  if(m.id==='qwen4small'&&!a.mac&&a.perGPU>=24&&a.g.some(x=>x.p.id==='3090')&&a.ram>=32&&k<=64){mode='gpu';label='Оптимизированный 3090';lo=100;hi=245;}
- if(mode==='none'&&a.mac&&a.unified>=m.gb+2){label='Очень тесно, возможен swap';}
+ if(mode==='none'&&a.mac&&a.unified>=m.gb+2){label=a.mac.amd?'Нужен особый shared/offload runtime':'Очень тесно, возможен swap';}
  if(mode==='none'&&!a.mac&&gpuPool+a.ram>=need){label='Погранично: RAM/VRAM';}
  if(mode!=='none'){const cap=m.kind==='moe'?300:180;lo=clamp(lo,.2,cap);hi=clamp(Math.max(lo,hi),.2,cap);}
  return {mode,label,need,lo,hi,estimate:mode!=='none'?(lo<10?lo.toFixed(1):Math.round(lo))+'–'+(hi<10?hi.toFixed(1):Math.round(hi)):'—',uncertain:true};
