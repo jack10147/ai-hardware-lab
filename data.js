@@ -75,7 +75,8 @@ const COOL=[{id:'air',name:'Серверный воздушный кулер',ki
 const MACS=[
 {id:'m4max',name:'Mac Studio M4 Max · 128 ГБ',kind:'mac',ram:128,bw:546,cpu:16,gpu:40,w:200,price:2300000,condition:'2025 · ориентир',desc:'Унифицированная память: MLX/Metal, агенты, LLM и умеренный рендер. ОЗУ не расширяется; CUDA нет. Цена расчётная, сравните официальный магазин.',src:SRC.mac4,market:SRC.macbuy},
 {id:'m3ultra',name:'Mac Studio M3 Ultra · 256 ГБ',kind:'mac',ram:256,bw:819,cpu:32,gpu:80,w:420,price:4300000,condition:'2025 · ориентир',desc:'Больше единая память, хорошие крупные LLM. Не CUDA, фиксированная конфигурация.',src:SRC.mac4,market:SRC.macbuy},
-{id:'m5max',name:'Mac Studio M5 Max · 128 ГБ',kind:'mac',ram:128,bw:614,cpu:18,gpu:40,w:220,price:2700000,condition:'Новый · ориентир',desc:'Актуальная линейка, MLX, локальные агенты. 614 ГБ/с у 40-ядерного GPU. Не CUDA, память фиксирована.',src:SRC.mac5,market:SRC.macbuy},
+{id:'m5max36',name:'Mac Studio M5 Max · 36 ГБ / 512 ГБ (базовый)',kind:'mac',ram:36,bw:460,cpu:18,gpu:32,w:180,price:1140000,condition:'Официальный старт $2 499 · оценка ₸',desc:'Самый доступный Mac Studio M5. 32 GPU-ядра, 460 ГБ/с. Стартовая цена США $2 499 на 25.08.2026; пересчёт условный 456 ₸/$, без налогов и доставки. Мощность оценочная, не замер.',src:'https://www.apple.com/mac-studio/specs/',market:'https://www.apple.com/newsroom/2026/08/apple-introduces-new-mac-studio-with-m5-max-and-m5-ultra/'},
+{id:'m5max',name:'Mac Studio M5 Max · 128 ГБ / 1 ТБ',kind:'mac',ram:128,bw:614,cpu:18,gpu:40,w:220,price:2700000,condition:'Новый · ориентир',desc:'Максимальная память младшей линейки Max: 18 CPU / 40 GPU, 614 ГБ/с, SSD от 1 ТБ. Для MLX и локальных агентов. Не CUDA, память фиксирована. Цена и мощность оценочные.',src:SRC.mac5,market:'https://www.apple.com/shop/buy-mac/mac-studio/m5-max-chip-18-core-cpu-40-core-gpu-128gb-memory-1tb-storage'},
 {id:'m5ultra256',name:'Mac Studio M5 Ultra · 256 ГБ',kind:'mac',ram:256,bw:1200,cpu:36,gpu:80,w:420,price:6700000,condition:'Новый · ориентир',desc:'Большая unified memory и 1.2 ТБ/с. Дорого, без аппаратного апгрейда.',src:SRC.mac5,market:SRC.macbuy},
 {id:'m5ultra512',name:'Mac Studio M5 Ultra · 512 ГБ / 4 ТБ',kind:'mac',ram:512,bw:1200,cpu:36,gpu:80,w:480,price:10869000,condition:'Официальный США · историческая цена',desc:'$23 799 за 512 ГБ/4 ТБ по предыдущей проверке. Большие LLM, дорогой и фиксированный. 5 ТБ конфигурации нет.',src:SRC.mac5,market:SRC.macbuy}];
 const PARTS=[...CPUS,...BOARDS,...GPUS,...RAMS,...PSUS,...SSD,...CASES,...COOL,...MACS];
@@ -130,6 +131,7 @@ Object.assign(PHOTO,{
 'pro5000':'https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-5000-blackwell/nvidia-workstation-rtx-pro-5000-og-1200x630.jpg',
 'm4max':'https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/mac-studio-2025.png',
 'm3ultra':'https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/mac-studio-2025.png',
+'m5max36':'https://www.apple.com/v/mac-studio/specs/b/images/specs/hero__d0yd117u6qy6_large.jpg',
 'm5max':'https://www.apple.com/v/mac-studio/specs/b/images/specs/hero__d0yd117u6qy6_large.jpg',
 'm5ultra256':'https://www.apple.com/v/mac-studio/specs/b/images/specs/hero__d0yd117u6qy6_large.jpg',
 'm5ultra512':'https://www.apple.com/v/mac-studio/specs/b/images/specs/hero__d0yd117u6qy6_large.jpg'
