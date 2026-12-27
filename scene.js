@@ -6,7 +6,7 @@ function setupScene(cfg,a){
  function box(x,y,z,sx,sy,sz,col,id,tag,extra={}){nodes.push({x,y,z,sx,sy,sz,col,id,tag,...extra})}
  function make(){
   nodes=[];const e=exploded?20:0;
-  if(a.mac){if(a.mac.cuda){box(0,0,0,88,30,88,'#b29b70',a.mac.id,a.mac.name);for(let j=0;j<9;j++)box(-35+j*8.5,15.5,0,2,1,74,'#544b38',null,null);for(let j=0;j<6;j++)box(-30+j*12,0,-44.6,7,4,1,'#20272b',null,null);return;}box(0,0,0,94,23,91,palette.mac,a.mac.id,a.mac.name);for(let j=0;j<5;j++)box(-34+j*15,8,46,9,3,1,'#172027',null,null);return;}
+  if(a.mac){if(a.mac.amd){box(0,0,0,94,32,94,'#343d44',a.mac.id,a.mac.name);for(let j=0;j<9;j++)box(-37+j*9.2,16.5,0,2,1,76,'#57666e',null,null);for(let j=0;j<5;j++)box(-35+j*15,0,47.6,8,4,1,'#151d22',null,null);return;}if(a.mac.cuda){box(0,0,0,88,30,88,'#b29b70',a.mac.id,a.mac.name);for(let j=0;j<9;j++)box(-35+j*8.5,15.5,0,2,1,74,'#544b38',null,null);for(let j=0;j<6;j++)box(-30+j*12,0,-44.6,7,4,1,'#20272b',null,null);return;}box(0,0,0,94,23,91,palette.mac,a.mac.id,a.mac.name);for(let j=0;j<5;j++)box(-34+j*15,8,46,9,3,1,'#172027',null,null);return;}
   let z0=-8, count=a.gCount;let width=130,depth=120,height=count>2?75:52;
   if(showCase){for(let x of [-68,68])for(let z of [-58,58])box(x,height/2-7,z,3,height+15,3,palette.case,null,null);
    for(let y of [-15,height]){for(let x of [-68,68])box(x,y,0,3,3,117,palette.case,null,null);for(let z of [-58,58])box(0,y,z,136,3,3,palette.case,null,null);}
