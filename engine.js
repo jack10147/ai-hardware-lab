@@ -57,8 +57,8 @@ function fit(a,m,k=16){
  const gpuPool=a.mac?0:Math.max(0,...['NVIDIA','Intel','AMD'].map(v=>a.g.filter(x=>x.p.vendor===v).reduce((t,x)=>t+x.p.vram*x.p.dies*x.n,0)));
  if(a.mac&&available>=need){mode='unified';label='Unified / Metal';lo=a.bw*.28/activeGB;hi=a.bw*.52/activeGB;}
  else if(!a.mac&&a.perGPU*.9>=need){mode='gpu';label='Один GPU';let top=a.g.filter(x=>x.p.vram*.9>=need).sort((x,y)=>y.p.bw-x.p.bw)[0];lo=top.p.bw*.22/activeGB;hi=top.p.bw*.48/activeGB;}
- else if(!a.mac&&gpuPool*.85>=need){mode='multi';label='Разделение GPU';const eligible=a.g.filter(x=>x.p.vendor==='NVIDIA'||x.p.vendor==='Intel'||x.p.vendor==='AMD');let bwGPU=Math.max(...eligible.map(x=>x.p.bw));lo=bwGPU*.15/activeGB;hi=bwGPU*.37/activeGB;}
- else if(!a.mac&&available+gpuPool*.8>=need&&a.ram>=16){mode='offload';label=gpuPool&&available<need?'RAM + GPU offload':'CPU / RAM';lo=a.bw*.23/activeGB;hi=a.bw*.47/activeGB;if(gpuPool&&available<need){lo*=.8;hi*=1.25;}}
+ else if(!a.mac&&gpuPool*.85>=need){mode='multi';label='Разделение GPU';const vendorGroups=['NVIDIA','Intel','AMD'].map(v=>({g:a.g.filter(x=>x.p.vendor===v),gb:a.g.filter(x=>x.p.vendor===v).reduce((t,x)=>t+x.p.vram*x.p.dies*x.n,0)}));let eligible=vendorGroups.filter(v=>v.gb*.85>=need).sort((x,y)=>y.gb-x.gb)[0].g;let bwGPU=Math.max(...eligible.map(x=>x.p.bw));lo=bwGPU*.15/activeGB;hi=bwGPU*.37/activeGB;}
+ else if(!a.mac&&available+gpuPool*.8>=need&&a.ram>=16){mode='offload';label=gpuPool?'RAM + GPU (offload*)':'CPU / RAM';lo=a.bw*.23/activeGB;hi=a.bw*.47/activeGB;if(gpuPool){let fraction=clamp((gpuPool*.8-overhead/2)/m.gb,0,.93),vBW=Math.max(1,...a.g.map(x=>x.p.bw));let mixedBW=1/((1-fraction)/Math.max(1,a.bw)+fraction/vBW);lo=Math.max(lo*.9,mixedBW*.14/activeGB);hi=Math.max(hi,mixedBW*.39/activeGB);}}
  if(m.id==='qwen4small'&&!a.mac&&a.perGPU>=24&&a.g.some(x=>x.p.id==='3090')&&a.ram>=32&&k<=64){mode='gpu';label='Оптимизированный 3090';lo=100;hi=245;}
  if(mode==='none'&&a.mac&&a.unified>=m.gb+2){label='Очень тесно, возможен swap';}
  if(mode==='none'&&!a.mac&&gpuPool+a.ram>=need){label='Погранично: RAM/VRAM';}
