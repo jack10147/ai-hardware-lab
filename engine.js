@@ -52,6 +52,7 @@ function analyze(cfg){
 }
 function fit(a,m,k=16){
  if(a.errors)return {mode:'invalid',label:'Ошибка сборки',need:0,lo:0,hi:0};
+ if(m.minRuntime && (a.mac ? a.unified : (a.g||[]).filter(x=>x.p.vendor==='NVIDIA').reduce((sum,x)=>sum+x.p.vram*x.n*x.p.dies,0))<m.minRuntime)return {mode:'none',label:'Требуется ≥'+m.minRuntime+' ГБ (официальный runtime)',need:m.minRuntime,lo:0,hi:0,estimate:'—',uncertain:true};
  const overhead=contextHeadroom(k),need=m.gb+overhead,available=a.mac?a.unified*.86:a.ram*.85;
  let mode='none',label='Не помещается',lo=0,hi=0;const factor=m.active/m.total;
  const activeGB=Math.max(1,m.gb*factor);
