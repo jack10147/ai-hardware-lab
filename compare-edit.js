@@ -1,5 +1,11 @@
 /* Each comparison column owns an independent, optionally customized snapshot. */
 const compareOpen = [false,false,false];
+// A comparison is a thought experiment. Keep the strict hardware analysis
+// unchanged for the builder, but do not let its validation block estimates.
+function comparisonAnalysis(cfg){
+ const a=analyze(cfg);
+ return {...a,errors:0,theoretical:true};
+}
 function initCompareSlots(){
  const ids=Array.isArray(state.compare)?state.compare:[];
  const engines=Array.isArray(state.compareEngines)?state.compareEngines:[];
@@ -50,11 +56,11 @@ function comparisonCard(i,opts){
  const p=comparisonPreset(i);
  const header='<label class="eyebrow">Конфигурация '+(i+1)+'</label>'+select('compare-'+i,[{id:'',name:'— Не выбрано —'},...opts],state.compare[i]||'');
  if(!p)return '<div class="panel comparecard">'+header+'<p class="compare-hint">Выберите сборку для сравнения.</p></div>';
- const a=analyze(p.cfg), c=p.cfg, edited=!!p.modified;
+ const a=comparisonAnalysis(p.cfg), c=p.cfg, edited=!!p.modified;
  const d='data-col="'+i+'"';
  const controls='<div class="compare-summary"><span><b>'+gbf(a.ram)+'</b><small>RAM</small></span><span><b>'+gbf(a.mac?a.perGPU:a.vr)+'</b><small>'+(a.mac?'Shared':'VRAM')+'</small></span><span><b>'+usdPrice(a.price)+'</b><small>Смета</small></span></div>';
  const hardware=a.mac?safe(a.mac.name):safe(a.c.name)+' · '+a.sticks+'×'+a.r.gb+' ГБ<br>'+ (a.g.length?a.g.map(g=>safe(g.p.name)+' × '+g.n).join(' · '):'Без GPU');
- let html='<div class="panel comparecard">'+header+controls+'<p class="compare-hardware">'+hardware+'</p>'+'<div class="compare-label"><span class="badge '+(edited?'good':'blue')+'">'+(edited?'Ваш вариант':'Исходная сборка')+'</span><span class="badge '+(a.errors?'red':'good')+'">'+(a.errors?a.errors+' ошибок':'✓ Совместимость')+'</span></div><div class="actions">'+btn(compareOpen[i]?'Свернуть':'⚙ Изменить сборку','cmp-toggle','small '+(compareOpen[i]?'ghost':'primary'),d)+(edited?btn('Сбросить','cmp-reset','small ghost',d):'')+'</div>';
+ let html='<div class="panel comparecard">'+header+controls+'<p class="compare-hardware">'+hardware+'</p>'+'<div class="compare-label"><span class="badge '+(edited?'good':'blue')+'">'+(edited?'Ваш вариант':'Исходная сборка')+'</span><span class="badge blue">Теоретический расчёт</span></div><div class="actions">'+btn(compareOpen[i]?'Свернуть':'⚙ Изменить сборку','cmp-toggle','small '+(compareOpen[i]?'ghost':'primary'),d)+(edited?btn('Сбросить','cmp-reset','small ghost',d):'')+'</div>';
  if(compareOpen[i]){
   const key=k=>'cmp-edit-'+i+'-'+k;
   const field=(label,control)=>'<div class="compare-field"><label>'+label+'</label>'+control+'</div>';
@@ -66,7 +72,7 @@ function comparisonCard(i,opts){
    html+='<div class="compare-field"><div class="compare-label"><label>Видеокарты · количество</label>'+btn('+ GPU','cmp-addgpu','small',d)+'</div>'+c.gpus.map((g,j)=>'<div class="compare-gpu"><div class="fieldrow">'+select(key('gpu-'+j),GPUS,g.id)+input(key('gpu-n-'+j),g.n,1,8)+'</div><div class="row"><small>Лимит Вт (0 = TDP)</small>'+input(key('gpu-w-'+j),g.limit,0,1000,10)+btn('×','cmp-removegpu','small ghost danger',d+' data-i="'+j+'" aria-label="Удалить GPU '+(j+1)+'"')+'</div></div>').join('')+(!c.gpus.length?'<small class="compare-hint">Без GPU, расчёт CPU/RAM.</small>':'')+'</div>';
    html+=field('Материнская плата',select(key('board'),BOARDS,c.board))+field('Процессор и количество','<div class="fieldrow">'+select(key('cpu'),CPUS,c.cpu)+input(key('cpus'),c.cpus,1,2)+'</div>')+field('Блок питания',select(key('psu'),PSUS,c.psu))+'<div class="compare-label"><small class="compare-hint">БП от '+a.rec+' Вт</small>'+btn('Подобрать','cmp-autopsu','small ghost',d)+'</div>'+field('SSD',select(key('ssd'),SSD,c.ssd))+field('Корпус / рама',select(key('case'),CASES,c.case))+field('Охлаждение',select(key('cooler'),COOL,c.cooler))+field('Прочие расходы · ₸',input(key('extra'),c.extra,0,2000000,5000));
   }
-  html+='<details class="compare-issues" '+(a.errors?'open':'')+'><summary>Совместимость · '+a.errors+' ошибок</summary>'+issueList(a)+'</details>';
+
   html+='<div class="actions">'+btn('Сохранить как новую','cmp-save','small',d)+btn('В конструктор ↗','cmp-build','small ghost',d)+'</div></div>';
  }
  return html+compareEngineControl(i,p)+'</div>';

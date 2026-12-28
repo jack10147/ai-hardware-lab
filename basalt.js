@@ -37,7 +37,7 @@ function basaltCompatible(a,e){
  return matching.length?{ok:true,why:e==='basalt'?'Найден NVIDIA Blackwell · CUDA 13':'Сторонний порт · Ampere/Ada · CUDA 13',matching}:{ok:false,why:e==='basalt'?'Нет поддерживаемого Blackwell GPU (для RTX 3090 выберите Basalt-Ampere)':'Нет поддерживаемого Ampere/Ada GPU'};
 }
 function compareEngineControl(i,p){
- const e=compareEngineId(i),c=p?basaltCompatible(analyze(p.cfg),e):null;
+ const e=compareEngineId(i),c=p?basaltCompatible(comparisonAnalysis(p.cfg),e):null;
  return '<div style="margin-top:10px"><label class="eyebrow" style="display:block">Движок LLM '+(i+1)+'</label>'+select('compare-engine-'+i,COMPARE_ENGINES,e)+(c&&e!=='estimate'?'<p style="font-size:11px;margin-top:6px;color:var(--'+(c.ok?'muted':'yellow')+')">'+safe(c.why)+'</p>':'')+'</div>';
 }
 function basaltReference(a,e,m){
